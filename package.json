@@ -1,0 +1,43 @@
+{
+  "name": "heading-frames",
+  "version": "0.1.0",
+  "description": "Phone compass headings for the web that never mix magnetic and true north: tilt-aware device orientation, iOS/Android handling, offline WMM2025 declination.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "src/",
+    "data/",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "gen": "node scripts/gen-wmm.js"
+  },
+  "keywords": [
+    "compass",
+    "heading",
+    "deviceorientation",
+    "magnetic declination",
+    "true north",
+    "wmm",
+    "world magnetic model",
+    "tilt compensation",
+    "webkitCompassHeading",
+    "geolocation"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kth3188/heading-frames.git"
+  },
+  "homepage": "https://github.com/kth3188/heading-frames#readme",
+  "bugs": "https://github.com/kth3188/heading-frames/issues",
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false
+}

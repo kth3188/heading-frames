@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>heading-frames demo</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 32rem; padding: 1rem; }
+  output { display: block; font: 600 2rem/1.2 ui-monospace, monospace; margin: .25rem 0 1rem; }
+  small { color: #666; }
+  button { font: inherit; padding: .5rem 1rem; }
+</style>
+</head>
+<body>
+<h1>heading-frames</h1>
+<p>Open on a phone over HTTPS. Hold it flat or upright.</p>
+<button id="start">Start sensors</button>
+<p>Compass (magnetic)<output id="mag">-</output></p>
+<p>Compass (true)<output id="true">-</output></p>
+<p>GPS course (true)<output id="course">-</output></p>
+<p><small id="info">Declination: unknown until a position arrives.</small></p>
+<script type="module">
+import { headingSample, toTrue, courseFromCoords, smoothHeading, cardinal, declination, WMM2025 } from '../index.js';
+
+const $ = (id) => document.getElementById(id);
+const show = (s) => (s ? `${Math.round(s.deg)}° ${cardinal(s.deg)}` : '-');
+let decl = null, prev = null, smooth = null;
+
+function onOrientation(ev) {
+  const angle = (screen.orientation && screen.orientation.angle) || 0;
+  const s = headingSample(ev, angle, prev);
+  if (!s) return;
+  prev = s;
+  smooth = smoothHeading(smooth, s.deg);
+  const mag = { ...s, deg: smooth };
+  $('mag').textContent = `${show(mag)} (${s.axis})`;
+  $('true').textContent = decl == null ? 'declination unknown' : show(toTrue(mag, decl));
+}
+
+$('start').onclick = async () => {
+  const DOE = window.DeviceOrientationEvent;
+  if (DOE && typeof DOE.requestPermission === 'function' && (await DOE.requestPermission()) !== 'granted') {
+    $('info').textContent = 'Motion permission denied.';
+    return;
+  }
+  window.addEventListener('deviceorientationabsolute', onOrientation);
+  window.addEventListener('deviceorientation', onOrientation); // iOS: webkitCompassHeading
+  navigator.geolocation?.watchPosition((p) => {
+    const d = declination(WMM2025, p.coords.latitude, p.coords.longitude, new Date());
+    decl = d.decl;
+    $('info').textContent = d.decl == null ? `Declination unknown: ${d.why}` : `Declination ${d.decl.toFixed(1)}° (${d.model})`;
+    $('course').textContent = show(courseFromCoords(p.coords));
+  }, (e) => { $('info').textContent = `No position: ${e.message}`; }, { enableHighAccuracy: true });
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+heading-frames includes the World Magnetic Model 2025 (WMM2025) coefficient file data/WMM.COF
+and its official test values test/fixtures/WMM2025_TestValues.txt, unmodified, from
+https://www.ncei.noaa.gov/sites/default/files/2024-12/WMM2025COF.zip
+(sha256 of WMM.COF: dfa8597825af4e0b87ff4198a5b4fb661b3c49f4cd090cd0164e0259b075582f).
+
+The WMM is produced by the U.S. National Oceanic and Atmospheric Administration (NOAA)
+National Centers for Environmental Information and the British Geological Survey, and is
+distributed by NOAA as a public domain product. It is not endorsed by NOAA or BGS here.
+WMM2025 is valid from 2025.0 to 2030.0; this library returns null outside that period.
